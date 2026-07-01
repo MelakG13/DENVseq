@@ -1,0 +1,9 @@
+nf_core_version: 3.0.2
+repository_type: pipeline
+template:
+  name: denvseq
+  description: Dengue Virus WGS Analysis Pipeline
+  author: Melak Getu
+  version: 1.0.0
+  org: MelakG13
+  is_nfcore: false

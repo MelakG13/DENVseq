@@ -1,0 +1,38 @@
+# my_verified_accessions.tsv — template
+# ─────────────────────────────────────────────────────────────────────────────
+# Optional file for bin/download_test_data.py --accessions-file
+#
+# Use this to pin SRR run accessions you have PERSONALLY VERIFIED (e.g. found
+# in a paper's supplementary table, or confirmed manually on the NCBI/ENA
+# website) rather than relying on the script's live search. This is the most
+# reliable option for a given environment, since you control exactly which
+# accession is used and have already confirmed it is reachable.
+#
+# Format: SEROTYPE<TAB>SRR_ACCESSION   (one per line, repeat a serotype for
+# multiple fallback options — the script tries them top to bottom)
+#
+# Lines starting with # are ignored.
+#
+# How to find accessions yourself:
+#   1. Go to https://www.ncbi.nlm.nih.gov/sra
+#   2. Search: "Dengue virus 2"[Organism] AND illumina[Platform] AND paired[Layout]
+#   3. Click a result → note the "Run" accession (starts with SRR)
+#   4. Confirm it's paired-end: the page should show 2 files (R1, R2)
+#
+# Or browse known public DENV WGS BioProjects directly:
+#   https://www.ncbi.nlm.nih.gov/bioproject/PRJNA951702   (DengueSeq, all serotypes)
+#   https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1001374  (DengueSeq companion)
+#   https://www.ncbi.nlm.nih.gov/bioproject/PRJNA486583   (DENV WGS surveillance)
+#   https://www.ncbi.nlm.nih.gov/bioproject/PRJNA394021   (DENV-3 genotype III)
+#   https://www.ncbi.nlm.nih.gov/bioproject/PRJNA321963   (DENV-1 genotype I)
+#
+# Usage:
+#   cp my_verified_accessions.tsv.template my_verified_accessions.tsv
+#   # edit in your real SRR numbers below
+#   python3 bin/download_test_data.py --accessions-file my_verified_accessions.tsv
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# DENV1	SRRxxxxxxxx
+# DENV2	SRRxxxxxxxx
+# DENV3	SRRxxxxxxxx
+# DENV4	SRRxxxxxxxx

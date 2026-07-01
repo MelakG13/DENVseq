@@ -1,0 +1,30 @@
+# Nextflow
+work/
+results/
+.nextflow/
+.nextflow*
+.cache/
+
+# Logs
+*.log
+*.trace
+*.timeline.html
+*.report.html
+*.dag.html
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Conda and virtual environments
+.env
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store

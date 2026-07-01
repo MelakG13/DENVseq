@@ -1,0 +1,419 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/MelakG13/DENVseq/main/nextflow_schema.json",
+    "title": "MelakG13/DENVseq pipeline parameters",
+    "description": "DENVseq: Dengue Virus WGS Analysis Pipeline",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Define where the pipeline should find input data and save output data.",
+            "required": ["input", "outdir"],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Path to comma-separated file containing information about the samples.",
+                    "help_text": "A CSV samplesheet with columns: sample,fastq_1,fastq_2",
+                    "fa_icon": "fas fa-file-csv"
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "The output directory where the results will be saved.",
+                    "fa_icon": "fas fa-folder-open",
+                    "default": "results"
+                },
+                "platform": {
+                    "type": "string",
+                    "enum": ["illumina", "nanopore"],
+                    "default": "illumina",
+                    "description": "Sequencing platform: illumina or nanopore.",
+                    "fa_icon": "fas fa-microscope"
+                }
+            }
+        },
+        "reference_options": {
+            "title": "Reference options",
+            "type": "object",
+            "description": "Reference genome and serotype settings.",
+            "properties": {
+                "reference": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Path to a custom reference FASTA. If not provided, reference is auto-selected per serotype.",
+                    "fa_icon": "fas fa-dna"
+                },
+                "default_ref": {
+                    "type": "string",
+                    "description": "Fallback reference when serotype cannot be determined. Defaults to DENV2 RefSeq.",
+                    "fa_icon": "fas fa-dna"
+                }
+            }
+        },
+        "amplicon_options": {
+            "title": "Amplicon options",
+            "type": "object",
+            "description": "Options for amplicon sequencing data.",
+            "properties": {
+                "amplicon": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Set to true if input is amplicon (not shotgun) data.",
+                    "fa_icon": "fas fa-vial"
+                },
+                "primer_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Path to primer BED file for amplicon trimming.",
+                    "fa_icon": "fas fa-file"
+                }
+            }
+        },
+        "host_depletion_options": {
+            "title": "Host depletion options (Hostile v2.0.2)",
+            "type": "object",
+            "description": "Settings for human host read removal.",
+            "properties": {
+                "skip_hostile": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip host depletion step.",
+                    "fa_icon": "fas fa-forward"
+                },
+                "hostile_index": {
+                    "type": "string",
+                    "default": "human-t2t-hla.rs-viral-202401_ml-phage-202401",
+                    "description": "Hostile v2 index name. The viral+phage-masked index prevents false removal of DENV reads.",
+                    "fa_icon": "fas fa-database"
+                },
+                "hostile_cache": {
+                    "type": "string",
+                    "default": "databases/hostile",
+                    "description": "Directory to cache Hostile indexes.",
+                    "fa_icon": "fas fa-folder"
+                }
+            }
+        },
+        "taxonomy_options": {
+            "title": "Taxonomic classification options (Kraken2 v2.1.3)",
+            "type": "object",
+            "properties": {
+                "skip_taxonomy": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip Kraken2 taxonomic classification.",
+                    "fa_icon": "fas fa-forward"
+                },
+                "kraken2_db": {
+                    "type": "string",
+                    "description": "Path to Kraken2 database. Auto-downloaded (viral) if not provided.",
+                    "fa_icon": "fas fa-database"
+                },
+                "kraken2_confidence": {
+                    "type": "number",
+                    "default": 0.05,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Kraken2 confidence threshold.",
+                    "fa_icon": "fas fa-percent"
+                }
+            }
+        },
+        "trimming_options": {
+            "title": "Read trimming options (fastp v0.23.4)",
+            "type": "object",
+            "properties": {
+                "min_read_length": {
+                    "type": "integer",
+                    "default": 75,
+                    "description": "Minimum read length after trimming (bp).",
+                    "fa_icon": "fas fa-ruler"
+                },
+                "quality_cutoff": {
+                    "type": "integer",
+                    "default": 30,
+                    "description": "Sliding window quality cutoff (Phred score).",
+                    "fa_icon": "fas fa-tachometer-alt"
+                },
+                "max_n_percent": {
+                    "type": "integer",
+                    "default": 10,
+                    "description": "Maximum percentage of N bases allowed per read.",
+                    "fa_icon": "fas fa-percent"
+                }
+            }
+        },
+        "mapping_options": {
+            "title": "Mapping options (BWA-MEM2 v2.2.1 / Minimap2 v2.28)",
+            "type": "object",
+            "properties": {
+                "min_mapq": {
+                    "type": "integer",
+                    "default": 20,
+                    "description": "Minimum mapping quality to retain a read.",
+                    "fa_icon": "fas fa-filter"
+                },
+                "skip_markduplicates": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip Picard MarkDuplicates step.",
+                    "fa_icon": "fas fa-forward"
+                }
+            }
+        },
+        "variant_options": {
+            "title": "Variant calling options (iVar v1.4.3 / Clair3)",
+            "type": "object",
+            "properties": {
+                "min_depth": {
+                    "type": "integer",
+                    "default": 10,
+                    "description": "Minimum read depth to call a variant.",
+                    "fa_icon": "fas fa-layer-group"
+                },
+                "min_allele_freq": {
+                    "type": "number",
+                    "default": 0.03,
+                    "description": "Minimum allele frequency threshold (e.g. 0.03 = 3%).",
+                    "fa_icon": "fas fa-percent"
+                },
+                "min_base_qual": {
+                    "type": "integer",
+                    "default": 20,
+                    "description": "Minimum base quality at variant position.",
+                    "fa_icon": "fas fa-tachometer-alt"
+                }
+            }
+        },
+        "consensus_options": {
+            "title": "Consensus generation options (iVar v1.4.3 / bcftools v1.21)",
+            "type": "object",
+            "properties": {
+                "consensus_min_depth": {
+                    "type": "integer",
+                    "default": 10,
+                    "description": "Positions below this depth are masked with N.",
+                    "fa_icon": "fas fa-layer-group"
+                },
+                "consensus_min_freq": {
+                    "type": "number",
+                    "default": 0.5,
+                    "description": "Minimum frequency for majority allele call.",
+                    "fa_icon": "fas fa-percent"
+                },
+                "mask_char": {
+                    "type": "string",
+                    "default": "N",
+                    "description": "Character used to mask low-coverage positions.",
+                    "fa_icon": "fas fa-mask"
+                }
+            }
+        },
+        "quality_options": {
+            "title": "Genome quality thresholds",
+            "type": "object",
+            "properties": {
+                "hq_completeness": {
+                    "type": "number",
+                    "default": 95.0,
+                    "description": "Minimum % completeness vs reference for HIGH_QUALITY status.",
+                    "fa_icon": "fas fa-star"
+                },
+                "mq_completeness": {
+                    "type": "number",
+                    "default": 80.0,
+                    "description": "Minimum % completeness vs reference for MEDIUM_QUALITY status.",
+                    "fa_icon": "fas fa-star-half-alt"
+                },
+                "min_completeness_phylogeny": {
+                    "type": "number",
+                    "default": 80.0,
+                    "description": "Minimum completeness to include a sample in phylogenetic analysis.",
+                    "fa_icon": "fas fa-project-diagram"
+                }
+            }
+        },
+        "clade_options": {
+            "title": "Clade assignment options (Nextclade v3.14.0)",
+            "type": "object",
+            "properties": {
+                "skip_nextclade": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip Nextclade clade assignment.",
+                    "fa_icon": "fas fa-forward"
+                },
+                "nextclade_db": {
+                    "type": "string",
+                    "default": "databases/nextclade",
+                    "description": "Directory containing Nextclade DENV1-4 datasets.",
+                    "fa_icon": "fas fa-database"
+                }
+            }
+        },
+        "phylogeny_options": {
+            "title": "Phylogeny options (MAFFT v7.526 + IQ-TREE2 v2.3.6)",
+            "type": "object",
+            "properties": {
+                "skip_phylogeny": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip multiple sequence alignment and phylogenetic analysis.",
+                    "fa_icon": "fas fa-forward"
+                },
+                "bootstrap": {
+                    "type": "integer",
+                    "default": 1000,
+                    "description": "Number of UFBoot2 bootstrap replicates for IQ-TREE2.",
+                    "fa_icon": "fas fa-redo"
+                },
+                "n_global_refs": {
+                    "type": "integer",
+                    "default": 50,
+                    "description": "Number of global context sequences to download per serotype.",
+                    "fa_icon": "fas fa-globe"
+                },
+                "context_years": {
+                    "type": "integer",
+                    "default": 10,
+                    "description": "Number of years of global DENV sequences to include for context.",
+                    "fa_icon": "fas fa-calendar"
+                }
+            }
+        },
+        "nanopore_options": {
+            "title": "Nanopore-specific options",
+            "type": "object",
+            "properties": {
+                "model": {
+                    "type": "string",
+                    "description": "Clair3 model name (e.g. r941_min_hac_g507). Required for Nanopore.",
+                    "fa_icon": "fas fa-brain"
+                },
+                "local_model": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Path to a local Clair3 model directory.",
+                    "fa_icon": "fas fa-folder"
+                },
+                "min_variant_qual_c3": {
+                    "type": "integer",
+                    "default": 7,
+                    "description": "Clair3 variant QUAL threshold. Sites below are masked.",
+                    "fa_icon": "fas fa-tachometer-alt"
+                },
+                "min_mask_freq_c3": {
+                    "type": "number",
+                    "default": 0.3,
+                    "description": "Allele frequency threshold for masking mixed sites (Nanopore).",
+                    "fa_icon": "fas fa-percent"
+                }
+            }
+        },
+        "reporting_options": {
+            "title": "Reporting options",
+            "type": "object",
+            "properties": {
+                "institution": {
+                    "type": "string",
+                    "default": "Melak Getu",
+                    "description": "Institution name for pipeline report.",
+                    "fa_icon": "fas fa-university"
+                },
+                "department": {
+                    "type": "string",
+                    "default": "Genomics and Bioinformatics Facility",
+                    "description": "Department name for pipeline report.",
+                    "fa_icon": "fas fa-flask"
+                },
+                "dsid_fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Optional FASTA of known DENV DSIds (Distinct Sequence Identifiers) for matching.",
+                    "fa_icon": "fas fa-fingerprint"
+                }
+            }
+        },
+        "generic_options": {
+            "title": "Generic options",
+            "type": "object",
+            "properties": {
+                "help": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Display help text.",
+                    "fa_icon": "fas fa-question-circle"
+                },
+                "version": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Display version and exit.",
+                    "fa_icon": "fas fa-tag"
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "default": "copy",
+                    "description": "Method used to save pipeline results to output directory.",
+                    "enum": ["symlink","rellink","link","copy","copyNoFollow","move"],
+                    "fa_icon": "fas fa-copy"
+                },
+                "validate_params": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Boolean whether to validate parameters against the schema at runtime.",
+                    "fa_icon": "fas fa-check-square"
+                },
+                "monochrome_logs": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Do not use coloured log outputs.",
+                    "fa_icon": "fas fa-palette"
+                },
+                "max_cpus": {
+                    "type": "integer",
+                    "default": 16,
+                    "description": "Maximum number of CPUs that can be requested for any single job.",
+                    "fa_icon": "fas fa-microchip"
+                },
+                "max_memory": {
+                    "type": "string",
+                    "default": "128.GB",
+                    "description": "Maximum amount of memory that can be requested for any single job.",
+                    "pattern": "^\\d+(\\.\\d+)?\\.?(K|M|G|T)?B$",
+                    "fa_icon": "fas fa-memory"
+                },
+                "max_time": {
+                    "type": "string",
+                    "default": "72.h",
+                    "description": "Maximum amount of time that can be requested for any single job.",
+                    "pattern": "^(\\d+\\.?\\s*(s|m|h|d|day)\\s*)+$",
+                    "fa_icon": "fas fa-clock"
+                }
+            }
+        }
+    },
+    "allOf": [
+        { "$ref": "#/$defs/input_output_options" },
+        { "$ref": "#/$defs/reference_options" },
+        { "$ref": "#/$defs/amplicon_options" },
+        { "$ref": "#/$defs/host_depletion_options" },
+        { "$ref": "#/$defs/taxonomy_options" },
+        { "$ref": "#/$defs/trimming_options" },
+        { "$ref": "#/$defs/mapping_options" },
+        { "$ref": "#/$defs/variant_options" },
+        { "$ref": "#/$defs/consensus_options" },
+        { "$ref": "#/$defs/quality_options" },
+        { "$ref": "#/$defs/clade_options" },
+        { "$ref": "#/$defs/phylogeny_options" },
+        { "$ref": "#/$defs/nanopore_options" },
+        { "$ref": "#/$defs/reporting_options" },
+        { "$ref": "#/$defs/generic_options" }
+    ]
+}

@@ -1,0 +1,3 @@
+sample,fastq_1,fastq_2
+DENV1_test,test_data/fastqs/denv1_test_R1.fastq.gz,test_data/fastqs/denv1_test_R2.fastq.gz
+DENV2_test,test_data/fastqs/denv2_test_R1.fastq.gz,test_data/fastqs/denv2_test_R2.fastq.gz
