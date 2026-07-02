@@ -467,18 +467,21 @@ def build_report(qc_csv: str, annotation_dir: str,
   <table>
     <tr>
       <th>Sample</th><th>Serotype</th><th>Clade</th>
-      <th>Genotype</th><th>Nextclade QC</th><th>Key AA Changes</th>
+      <th>Genotype</th><th>Divergence</th><th>Nearest Ref</th>
+      <th>Nextclade QC</th><th>Key AA Changes</th>
     </tr>
     {"".join(
         f"<tr><td>{r.get('sample_id','')}</td>"
         f"<td>{serotype_chip(str(r.get('serotype','?')))}</td>"
         f"<td><strong>{r.get('clade','')}</strong></td>"
         f"<td>{r.get('genotype','')}</td>"
+        f"<td>{r.get('divergence','')}</td>"
+        f"<td style='font-size:11px;max-width:180px;word-break:break-word'>{str(r.get('nearest_reference','') or '')[:50]}</td>"
         f"<td>{badge(str(r.get('nextclade_qc','?')))}</td>"
         f"<td style='font-size:11px;max-width:200px;word-break:break-word'>"
         f"{str(r.get('aa_changes','') or '')[:80]}</td></tr>"
         for _, r in df.iterrows()
-    ) if not df.empty else "<tr><td colspan='6'>No data</td></tr>"}
+    ) if not df.empty else "<tr><td colspan='8'>No data</td></tr>"}
   </table>
 </div>
 

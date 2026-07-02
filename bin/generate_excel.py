@@ -447,14 +447,23 @@ class ExcelReporter:
         ws.set_tab_color("#2196F3")
         self.add_title_block(ws, "Genotype & Clade Assignment (Nextclade)")
         headers = ["Sample ID","Serotype","Clade","Subclade","Genotype",
-                   "AA Substitutions","Total Substitutions","Total Deletions",
-                   "QC Status","Method","Nearest Node"]
-        widths  = [18,10,20,16,16,40,18,16,12,14,28]
+                   "Divergence","Nearest Reference","AA Substitutions",
+                   "Total Substitutions","Total Deletions","QC Status","Method"]
+        widths  = [18,10,20,16,16,12,28,40,18,16,12,14]
         self.write_header_row(ws, 2, headers, widths)
         for i, s in enumerate(samples, start=3):
-            tf = os.path.join(results_dir, "Clade_Assignment", f"{s}_nextclade.tsv")
+            tf = None
+            for candidate in [
+                os.path.join(results_dir, "Clade_Assignment", f"{s}_nextclade.tsv"),
+                os.path.join(results_dir, "Clade_Assignment", f"{s}.nextclade.tsv"),
+                os.path.join(results_dir, "nextclade", f"{s}_nextclade.tsv"),
+                os.path.join(results_dir, "nextclade", f"{s}.nextclade.tsv"),
+            ]:
+                if os.path.exists(candidate):
+                    tf = candidate
+                    break
             d  = {}
-            if os.path.exists(tf):
+            if tf:
                 try:
                     df = pd.read_csv(tf, sep="\t")
                     if len(df) > 0:
@@ -467,6 +476,7 @@ class ExcelReporter:
                             "n_subs":   row_d.get("totalSubstitutions",""),
                             "n_dels":   row_d.get("totalDeletions",""),
                             "qc":       row_d.get("qc.overallStatus",""),
+                            "divergence": row_d.get("divergence",""),
                             "nearest":  row_d.get("nearestNodeName",""),
                         }
                 except Exception:
@@ -475,12 +485,13 @@ class ExcelReporter:
             st = json.load(open(sj)).get("serotype","") if os.path.exists(sj) else ""
             row = [
                 s, st, d.get("clade",""), d.get("subclade",""),
-                d.get("genotype",""), d.get("aa_subs",""),
+                d.get("genotype",""), d.get("divergence",""),
+                d.get("nearest",""), d.get("aa_subs",""),
                 d.get("n_subs",""), d.get("n_dels",""),
-                d.get("qc",""), "Nextclade", d.get("nearest",""),
+                d.get("qc",""), "Nextclade",
             ]
             for col, val in enumerate(row):
-                fmt = self.status_fmt(str(val)) if col == 8 else self.fmt["normal_c"]
+                fmt = self.status_fmt(str(val)) if col == 10 else self.fmt["normal_c"]
                 ws.write(i, col, val, fmt)
 
     def sheet_phylogeny(self, results_dir: str, samples: list):

@@ -65,6 +65,30 @@ def parse_flagstat(fpath: str) -> dict:
     }
 
 
+def parse_nextclade_tsv(fpath: str) -> dict:
+    """Parse a Nextclade TSV and retain dengue-relevant fields."""
+    if not os.path.exists(fpath):
+        return {}
+
+    try:
+        df = pd.read_csv(fpath, sep="\t")
+        if len(df) == 0:
+            return {}
+        row = df.iloc[0]
+        return {
+            "clade": row.get("clade", ""),
+            "subclade": row.get("subclade", ""),
+            "genotype": row.get("genotype", row.get("clade", "")),
+            "nextclade_qc": row.get("qc.overallStatus", ""),
+            "aa_changes": row.get("aaSubstitutions", ""),
+            "divergence": str(row.get("divergence", "")),
+            "nearest_reference": str(row.get("nearestNodeName", "")),
+        }
+    except Exception as e:
+        log.warning(f"  Nextclade TSV parse error: {e}")
+        return {}
+
+
 def main():
     p = argparse.ArgumentParser(description="Build overall.qc.csv for DENVseq")
     p.add_argument("--results-dir",    required=True)
@@ -169,16 +193,8 @@ def main():
         # Nextclade
         nf = os.path.join(args.results_dir, "nextclade", f"{sample}.nextclade.tsv")
         if os.path.exists(nf):
-            try:
-                df = pd.read_csv(nf, sep="\t")
-                if len(df) > 0:
-                    r = df.iloc[0]
-                    row["clade"]        = r.get("clade", "")
-                    row["genotype"]     = r.get("genotype", r.get("clade", ""))
-                    row["nextclade_qc"] = r.get("qc.overallStatus", "")
-                    row["aa_changes"]   = r.get("aaSubstitutions", "")
-            except Exception as e:
-                log.warning(f"  Nextclade TSV parse error for {sample}: {e}")
+            nextclade_data = parse_nextclade_tsv(nf)
+            row.update(nextclade_data)
 
         # Overall QC pass/fail
         row["overall_qc"] = (
@@ -205,7 +221,8 @@ def main():
         "mean_depth", "genome_length", "n_count", "n_pct",
         "completeness_pct", "breadth_1x", "breadth_10x", "breadth_100x",
         "quality_category", "passes_qc", "quality_flags",
-        "clade", "genotype", "nextclade_qc", "aa_changes", "total_read_pairs",
+        "clade", "subclade", "genotype", "nextclade_qc",
+        "divergence", "nearest_reference", "aa_changes", "total_read_pairs",
     ]
     existing_cols = [c for c in col_order if c in df.columns]
     extra_cols    = [c for c in df.columns if c not in col_order]

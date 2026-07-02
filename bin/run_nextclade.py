@@ -104,6 +104,8 @@ def parse_nextclade_tsv(tsv_path: str) -> dict:
         "aa_substitutions"  : row.get("aaSubstitutions", ""),
         "aa_deletions"      : row.get("aaDeletions", ""),
         "coverage"          : row.get("coverage", ""),
+        "divergence"        : row.get("divergence", ""),
+        "nearest_reference" : row.get("nearestNodeName", ""),
         "nearest_node"      : row.get("nearestNodeName", ""),
     }
 

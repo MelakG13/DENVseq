@@ -16,7 +16,7 @@
   - [Nanopore](#nanopore)
   - [Serotype Reference Assignment](#serotype-reference-assignment)
   - [Amplicon and Primer Files](#amplicon-and-primer-files)
-  - [DSIds](#dsids)
+  - [Dengue classification and clustering](#dengue-classification-and-clustering)
   - [More Run Options](#more-run-options)
   - [Testing](#testing)
 - [Outputs](#outputs)
@@ -44,8 +44,23 @@ assigns the correct reference genome, and produces:
 - A 17-sheet Excel workbook with traffic-light formatting
 - MultiQC aggregated QC report
 
-DENVseq follows the [nf-core](https://nf-co.re/) pipeline conventions established
-by MeaSeq and viralrecon.
+DENVseq follows the [nf-core](https://nf-co.re/) workflow conventions and is
+organized around the analysis steps commonly used in dengue genomic surveillance
+studies: serotype confirmation, whole-genome consensus generation, genotype or
+clade assignment, and phylogenetic placement.
+
+```mermaid
+flowchart TD
+    A[Raw reads] --> B[Quality control and adapter trimming]
+    B --> C[Host depletion]
+    C --> D[Serotype detection and reference selection]
+    D --> E[Read mapping and consensus generation]
+    E --> F[Variant calling and low-confidence masking]
+    F --> G[Annotation and QC reporting]
+    G --> H[Nextclade genotype/clade assignment]
+    H --> I[MAFFT + IQ-TREE2 phylogeny]
+    I --> J[HTML / Excel / MultiQC outputs]
+```
 
 ---
 
@@ -282,25 +297,24 @@ Supported direction suffixes: `_LEFT/_RIGHT`, `_L/_R`, `_FORWARD/_REVERSE`, `_F/
 
 ---
 
-### DSIds
+### Dengue classification and clustering
 
-Dengue Distinct Sequence Identifiers — sub-serotype identifiers analogous to
-MeaSeq's DSId system for measles. If you have a reference FASTA of known DENV
-DSId sequences:
+Dengue virus does not currently have a universally adopted identifier system
+comparable to the high-resolution sequence-based labels used for some other
+pathogens. For that reason, DENVseq reports the classification schemes that are
+widely used in dengue genomics and surveillance:
 
-```bash
---dsid_fasta /path/to/denv_dsids.fasta
-```
+- Serotype: DENV-1 to DENV-4
+- Genotype and/or clade assignment from Nextclade
+- Phylogenetic cluster or lineage inferred from the analysis outputs
+- Closest reference genome and pairwise SNP distance when relevant
 
-**dsid_fasta format:**
-```
->DENV2_DSId_0001 DENV2 Cosmopolitan
-ATGAACAACCAACGGAAAAAGACGGCTCGACCGTCTTTCAA...
->DENV2_DSId_0002 DENV2 Asian-I
-ATGAACAACCAACGGAAAAAGACGGCTCGACCGTCTTTCAG...
-```
-
-If no DSId FASTA is provided, unique N450 hashes are generated for grouping samples.
+This approach is consistent with published dengue sequencing studies, where the
+primary goals are to confirm the infecting serotype, place samples in a
+phylogenetic context, and identify locally circulating lineages. If a project
+needs a local cluster label, it can use a study-specific naming convention such
+as `DENV2-COS-000001`, but that should be documented as a local identifier
+rather than an official dengue classification.
 
 ---
 
@@ -519,10 +533,10 @@ cat .nextflow.log | grep -E "ERROR|WARN"
 
 DENVseq was developed by the Melak Getu.
 
-The pipeline structure follows the [nf-core](https://nf-co.re/) framework
-and is inspired by:
-- [MeaSeq](https://github.com/phac-nml/measeq) — measles WGS pipeline (PHAC-NML)
-- [viralrecon](https://github.com/nf-core/viralrecon) — nf-core viral recon pipeline
+The pipeline structure follows the [nf-core](https://nf-co.re/) framework and
+is tailored to dengue virus whole-genome sequencing and genomic surveillance
+workflows, including serotype detection, consensus generation, genotype and
+clade assignment, and phylogenetic analysis.
 
 **Contact:**
 - GitHub: https://github.com/MelakG13

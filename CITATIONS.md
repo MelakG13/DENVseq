@@ -8,6 +8,26 @@ If you use DENVseq in your work, please cite:
 > Melak Getu.
 > https://github.com/ephi-bioinformatics/denvseq
 
+## Representative dengue WGS studies
+
+The analysis steps implemented in DENVseq are aligned with common dengue virus
+whole-genome sequencing and genomic surveillance workflows reported in the
+literature. Representative examples include:
+
+- Onoja BA et al. 2024. Whole genome sequencing unravels cryptic circulation of
+  divergent dengue virus lineages in Nigeria. *Emerg Microbes Infect.*
+- Li D et al. 2023. Whole-genome sequencing of prevalent DENV-1 strains during
+  the largest dengue virus outbreak in Xishuangbanna Dai Autonomous Prefecture
+  in 2019. *J Med Virol.*
+- Chi M et al. 2025. Whole genome sequencing and phylogenetic analysis of
+  dengue virus in Central Nepal from 2022 to 2023. *BMC Glob Public Health.*
+- Su W et al. 2022. A serotype-specific and multiplex PCR method for whole-genome
+  sequencing of dengue virus directly from clinical samples. *Microbiol Spectr.*
+
+These studies commonly combine serotype confirmation, whole-genome consensus
+assembly, genotype/clade assignment, and phylogenetic analysis for outbreak
+tracking and molecular epidemiology.
+
 ## Tools
 
 - **Nextflow**: Di Tommaso P, Chatzou M, Floden EW, et al. *Nat Biotechnol.* 2017;35(4):316-319.

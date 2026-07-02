@@ -278,7 +278,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <table>
     <tr>
       <th>Sample</th><th>Serotype</th><th>Clade</th>
-      <th>Genotype</th><th>AA Changes</th><th>QC Status</th>
+      <th>Genotype</th><th>Divergence</th><th>Nearest Ref</th>
+      <th>AA Changes</th><th>QC Status</th>
     </tr>
     {clade_table_rows}
   </table>
@@ -372,6 +373,19 @@ def serotype_badge(st: str) -> str:
     return f'<span class="serotype-{cls}">{st}</span>'
 
 
+def find_nextclade_tsv(results_dir: str, sample: str) -> str:
+    candidates = [
+        os.path.join(results_dir, "Clade_Assignment", f"{sample}_nextclade.tsv"),
+        os.path.join(results_dir, "Clade_Assignment", f"{sample}.nextclade.tsv"),
+        os.path.join(results_dir, "nextclade", f"{sample}_nextclade.tsv"),
+        os.path.join(results_dir, "nextclade", f"{sample}.nextclade.tsv"),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return ""
+
+
 def collect_data(results_dir: str, samples: list) -> dict:
     data = {s: {} for s in samples}
     for s in samples:
@@ -394,8 +408,8 @@ def collect_data(results_dir: str, samples: list) -> dict:
         jf = os.path.join(results_dir, "Consensus", f"{s}_genome_qc.json")
         data[s]["genome_qc"] = json.load(open(jf)) if os.path.exists(jf) else {}
         # Clade
-        tf = os.path.join(results_dir, "Clade_Assignment", f"{s}_nextclade.tsv")
-        if os.path.exists(tf):
+        tf = find_nextclade_tsv(results_dir, s)
+        if tf:
             try:
                 df = pd.read_csv(tf, sep="\t")
                 data[s]["clade"] = dict(df.iloc[0]) if len(df) > 0 else {}
@@ -520,6 +534,8 @@ def build_html(results_dir: str, samples: list, version: str) -> str:
             f"<tr><td>{s}</td><td>{serotype_badge(st)}</td>"
             f"<td>{cl.get('clade','?')}</td>"
             f"<td>{cl.get('genotype',cl.get('clade','?'))}</td>"
+            f"<td>{cl.get('divergence', cl.get('divergence', ''))}</td>"
+            f"<td style='font-size:11px'>{cl.get('nearest_reference', cl.get('nearestNodeName', ''))[:50]}</td>"
             f"<td style='font-size:11px'>{cl.get('aaSubstitutions',cl.get('aa_substitutions',''))[:60]}</td>"
             f"<td>{badge(qc if qc else 'unknown')}</td></tr>\n"
         )
